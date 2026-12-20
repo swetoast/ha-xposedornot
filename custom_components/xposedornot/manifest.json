@@ -1,0 +1,14 @@
+{
+  "domain": "xposedornot",
+  "name": "XposedOrNot",
+  "codeowners": [
+    "@swetoast"
+  ],
+  "config_flow": true,
+  "documentation": "https://xposedornot.com/api_doc",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/swetoast/ha-xposedornot/issues",
+  "requirements": [],
+  "version": "0.3.0"
+}

@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "sensor": {
+      "known_breaches": {
+        "default": "mdi:shield-search"
+      }
+    }
+  },
+  "triggers": {
+    "new_breach_detected": {
+      "trigger": "mdi:shield-alert-outline"
+    }
+  }
+}

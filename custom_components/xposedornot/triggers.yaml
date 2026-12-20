@@ -1,0 +1,9 @@
+new_breach_detected:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: xposedornot
+          multiple: true

@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Monitor an email account",
+        "description": "The first successful check records existing matches without alerting. Home Assistant sends the address to XposedOrNot over HTTPS.",
+        "data": {
+          "label": "Account label",
+          "email": "Email address"
+        },
+        "data_description": {
+          "label": "A label to show in Home Assistant, such as Personal. Do not enter the email address here.",
+          "email": "An email address you are authorized to monitor."
+        }
+      }
+    },
+    "error": {
+      "invalid_email": "Enter a valid email address.",
+      "invalid_label": "Enter a label of up to 60 characters without an email address.",
+      "rate_limited": "XposedOrNot is rate limiting requests. Try again later.",
+      "cannot_connect": "Could not complete the XposedOrNot lookup."
+    },
+    "abort": {
+      "already_configured": "This account is already monitored."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "known_breaches": {
+        "name": "Known breaches"
+      }
+    }
+  },
+  "triggers": {
+    "new_breach_detected": {
+      "name": "New breach detected",
+      "description": "Triggers when a selected account appears in a previously unseen breach dated after monitoring began.",
+      "fields": {
+        "device_id": {
+          "name": "Accounts",
+          "description": "The monitored accounts to watch."
+        }
+      }
+    }
+  }
+}
