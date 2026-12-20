@@ -50,6 +50,22 @@ class XONCoordinator(DataUpdateCoordinator[tuple[Breach, ...]]):
         self._startup_snapshot: tuple[Breach, ...] | None = None
         self._commit_lock = asyncio.Lock()
 
+    @property
+    def client_diagnostics(self) -> dict[str, object]:
+        """Expose non-sensitive client diagnostics."""
+        return self._client.diagnostics
+
+    @property
+    def baseline_info(self) -> dict[str, object]:
+        """Expose non-sensitive baseline metadata for diagnostics."""
+        if self._baseline is None:
+            return {"initialized": False, "start_date": None, "seen_count": 0}
+        return {
+            "initialized": True,
+            "start_date": self._baseline.start_date.isoformat(),
+            "seen_count": len(self._baseline.seen),
+        }
+
     async def _async_setup(self) -> None:
         """Load this account's persisted history once."""
         try:
@@ -57,7 +73,10 @@ class XONCoordinator(DataUpdateCoordinator[tuple[Breach, ...]]):
             if stored is not None:
                 self._baseline = Baseline.from_storage(stored)
         except (OSError, ValueError, HomeAssistantError):
-            raise UpdateFailed("Could not load the saved breach baseline") from None
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="baseline_load_failed",
+            ) from None
 
     async def _async_update_data(self) -> tuple[Breach, ...]:
         try:
@@ -69,9 +88,18 @@ class XONCoordinator(DataUpdateCoordinator[tuple[Breach, ...]]):
             else:
                 breaches = await self._client.async_get_breaches(email)
         except RateLimited as err:
-            raise UpdateFailed(str(err), retry_after=err.retry_after) from None
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="rate_limited",
+                translation_placeholders={"retry_after": str(round(err.retry_after))},
+                retry_after=err.retry_after,
+            ) from None
         except (XONUnreachable, XONError) as err:
-            raise UpdateFailed(str(err)) from None
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="cannot_connect",
+                translation_placeholders={"error": str(err)},
+            ) from None
 
         async with self._commit_lock:
             if not self._closed and not self.hass.is_stopping:
@@ -112,7 +140,10 @@ class XONCoordinator(DataUpdateCoordinator[tuple[Breach, ...]]):
         try:
             await self._store.async_save(updated.as_storage())
         except (OSError, ValueError, HomeAssistantError):
-            raise UpdateFailed("Could not save the breach baseline") from None
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="baseline_save_failed",
+            ) from None
         self._baseline = updated
         if self._closed or self.hass.is_stopping or self._device_id is None:
             return

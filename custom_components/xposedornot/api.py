@@ -186,6 +186,11 @@ class RequestBudget:
             raise RateLimited(wait)
         self._requests.append(now)
 
+    @property
+    def cooldown_remaining(self) -> float:
+        """Seconds remaining until the budget is unblocked."""
+        return max(0.0, self.blocked_until - monotonic())
+
 
 class XONClient:
     """Share catalog cache and IP quota across all monitored accounts."""
@@ -199,6 +204,15 @@ class XONClient:
         self._next_request = 0.0
         self._catalog: dict[str, Breach] = {}
         self._catalog_expires = 0.0
+
+    @property
+    def diagnostics(self) -> dict[str, object]:
+        """Return non-sensitive rate-limiter and catalog state."""
+        return {
+            "lookup_cooldown_remaining_s": round(self._lookup_budget.cooldown_remaining, 1),
+            "catalog_cooldown_remaining_s": round(self._catalog_budget.cooldown_remaining, 1),
+            "catalog_entries_cached": len(self._catalog),
+        }
 
     async def _async_get(
         self, path: str, budget: RequestBudget, *, allow_no_match: bool = False

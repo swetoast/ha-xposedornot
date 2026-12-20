@@ -3,6 +3,14 @@
     "sensor": {
       "known_breaches": {
         "default": "mdi:shield-search"
+      },
+      "latest_breach_date": {
+        "default": "mdi:calendar-alert"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
       }
     }
   },

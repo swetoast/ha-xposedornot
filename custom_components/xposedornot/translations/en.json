@@ -12,6 +12,14 @@
           "label": "A label to show in Home Assistant, such as Personal. Do not enter the email address here.",
           "email": "An email address you are authorized to monitor."
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure monitored account",
+        "description": "Update the display label or email address without deleting your entity history.",
+        "data": {
+          "label": "Account label",
+          "email": "Email address"
+        }
       }
     },
     "error": {
@@ -21,14 +29,37 @@
       "cannot_connect": "Could not complete the XposedOrNot lookup."
     },
     "abort": {
-      "already_configured": "This account is already monitored."
+      "already_configured": "This account is already monitored.",
+      "reconfigure_successful": "Account configuration updated."
     }
   },
   "entity": {
     "sensor": {
       "known_breaches": {
         "name": "Known breaches"
+      },
+      "latest_breach_date": {
+        "name": "Latest breach date"
       }
+    },
+    "button": {
+      "refresh": {
+        "name": "Check now"
+      }
+    }
+  },
+  "exceptions": {
+    "baseline_load_failed": {
+      "message": "Could not load the saved breach baseline."
+    },
+    "baseline_save_failed": {
+      "message": "Could not save the breach baseline."
+    },
+    "rate_limited": {
+      "message": "XposedOrNot rate limit reached. Next retry after {retry_after} seconds."
+    },
+    "cannot_connect": {
+      "message": "Could not reach XposedOrNot: {error}"
     }
   },
   "triggers": {

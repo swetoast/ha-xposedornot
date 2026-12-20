@@ -12,7 +12,7 @@ from .api import XONClient
 from .const import CONF_LABEL, DOMAIN
 from .coordinator import XONConfigEntry, XONCoordinator, baseline_store
 
-PLATFORMS: tuple[Platform, ...] = (Platform.SENSOR,)
+PLATFORMS: tuple[Platform, ...] = (Platform.SENSOR, Platform.BUTTON)
 
 
 @callback
@@ -45,7 +45,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: XONConfigEntry) -> bool:
 
     @callback
     def async_keep_polling() -> None:
-        """Keep monitoring even when the count sensor is disabled."""
+        """Keep monitoring even when entities are disabled."""
 
     entry.async_on_unload(coordinator.async_add_listener(async_keep_polling))
     entry.async_on_unload(async_at_started(hass, async_started))
